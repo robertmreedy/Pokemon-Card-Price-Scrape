@@ -1,16 +1,12 @@
-name: Update and deploy
+name: Update data
 on:
-  push: {branches: [main]}
   schedule: [{cron: "0 12 * * 1"}]   # weekly, Mondays
   workflow_dispatch:
 permissions:
   contents: write
-  pages: write
-  id-token: write
-concurrency: {group: pages, cancel-in-progress: false}
 
 jobs:
-  build:
+  update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,29 +14,16 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install -r requirements.txt
       - run: python scripts/scrape_base.py
-      - run: python scripts/scrape_jungle.py
+      - run: python scripts/scrape_jungle.py      # your Jungle script's file name
       - run: python scripts/scrape_fossil.py
+      - run: python scripts/scrape_team_rocket.py
       - run: python scripts/merge_prices.py
 
       - name: Commit data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add src/data/jungle_prices.csv src/data/base_prices.csv src/data/fossil_prices.csv src/data/all_prices.csv
+          git add src/data/*.csv
           git diff --cached --quiet || git commit -m "Update price data"
           git pull --rebase
           git push
-
-      - uses: actions/setup-node@v4
-        with: {node-version: 20}
-      - run: npm install
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with: {path: dist}
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment: {name: github-pages}
-    steps:
-      - uses: actions/deploy-pages@v4
