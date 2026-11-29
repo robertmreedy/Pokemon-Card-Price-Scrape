@@ -14,7 +14,7 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install -r requirements.txt
       - run: python scripts/scrape_base.py
-      - run: python scripts/scrape_jungle.py      # your Jungle script's file name
+      - run: python scripts/scrape_jungle.py
       - run: python scripts/scrape_fossil.py
       - run: python scripts/scrape_team_rocket.py
       - run: python scripts/merge_prices.py
